@@ -31,28 +31,19 @@
         element.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    // ========== NATIVE CLICK (CSP BYPASS) ==========
-    // In Manifest V3, calling .click() on an element with href="javascript:..." 
-    // from a content script violates the extension's strict CSP.
-    // We inject a tiny script into the MAIN world to click the element safely.
-    function nativeClick(element) {
+    // ========== SAFE CLICK (CSP BYPASS) ==========
+    // Prevents the "Running the JavaScript URL violates CSP" console error
+    // by temporarily removing javascript: hrefs before clicking.
+    function safeClick(element) {
         if (!element) return;
-        const uniqueId = 'gem-click-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
-        const originalId = element.id;
-        element.id = uniqueId;
-
-        const script = document.createElement('script');
-        script.textContent = `
-            (function() {
-                var el = document.getElementById('${uniqueId}');
-                if (el) {
-                    el.click();
-                    ${originalId ? `el.id = "${originalId}";` : `el.removeAttribute("id");`}
-                }
-            })();
-        `;
-        (document.head || document.documentElement).appendChild(script);
-        script.remove();
+        const href = element.getAttribute('href');
+        if (href && href.toLowerCase().startsWith('javascript:')) {
+            element.removeAttribute('href');
+            element.click();
+            element.setAttribute('href', href);
+        } else {
+            element.click();
+        }
     }
 
     // ========== SEND LOG TO POPUP ==========
@@ -171,7 +162,7 @@
         try {
             const closeBtn = document.querySelector('#viewContractModel button.close, #viewContractModel [data-dismiss="modal"]');
             if (closeBtn) {
-                nativeClick(closeBtn);
+                safeClick(closeBtn);
             } else {
                 // Try pressing Escape
                 document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
@@ -301,8 +292,8 @@
                         // Remove chatbot overlays
                         removeChatbot();
 
-                        // Click contract to open modal safely without triggering CSP violation
-                        nativeClick(contractEl);
+                        // Click contract to open modal safely
+                        safeClick(contractEl);
 
                         // Wait for captcha image to appear in modal
                         let captchaSrc = '';
@@ -362,7 +353,7 @@
                             }
 
                             if (verifyBtn) {
-                                nativeClick(verifyBtn);
+                                safeClick(verifyBtn);
                                 sendLog('Clicked Verify. Waiting for download link...', 'info');
 
                                 // Wait for download link to appear
