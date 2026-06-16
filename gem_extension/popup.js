@@ -14,17 +14,22 @@ const instructionsBox = document.getElementById('instructionsBox');
 // Restore state from storage
 chrome.storage.local.get(['isRunning', 'stats', 'logs'], (data) => {
     if (data.isRunning) {
+        // Only load old stats/logs if extraction is currently active
         startBtn.disabled = true;
         stopBtn.disabled = false;
         pulseDot.classList.add('active');
         instructionsBox.style.display = 'none';
-    }
-    if (data.stats) {
-        updateStats(data.stats);
-    }
-    if (data.logs && data.logs.length > 0) {
-        // Show last 30 logs
-        data.logs.slice(-30).forEach(log => addLogEntry(log.msg, log.type));
+        
+        if (data.stats) {
+            updateStats(data.stats);
+        }
+        if (data.logs && data.logs.length > 0) {
+            // Show last 30 logs
+            data.logs.slice(-30).forEach(log => addLogEntry(log.msg, log.type));
+        }
+    } else {
+        // If not running, clear old storage so next time it's clean
+        chrome.storage.local.remove(['stats', 'logs']);
     }
 });
 
