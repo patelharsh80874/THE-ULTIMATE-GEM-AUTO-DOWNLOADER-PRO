@@ -77,4 +77,3 @@ The script will launch a visible Chromium browser. Apply your filters, solve the
 This tool was built strictly for **educational and automation purposes**. Please ensure your automated scraping adheres to GeM's terms of service and usage policies. The creator is not responsible for any misuse of this tool.
 
 ---
-
