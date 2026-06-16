@@ -21,7 +21,8 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "GeM Auto Downloader Pro"
+    "default_title": "GeM Auto Downloader Pro",
+    "default_icon": "icon.png"
   },
   "background": {
     "service_worker": "background.js"
