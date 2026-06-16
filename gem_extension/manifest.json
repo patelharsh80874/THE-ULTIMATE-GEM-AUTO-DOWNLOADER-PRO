@@ -3,6 +3,11 @@
   "name": "GeM Auto Downloader Pro",
   "version": "1.0",
   "description": "Automatically extracts contract details, solves captchas, and downloads PDFs from GeM view_contracts page.",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
   "permissions": [
     "activeTab",
     "scripting",
