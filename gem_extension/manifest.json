@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "GeM Auto Downloader Pro",
+  "version": "1.0",
+  "description": "Automatically extracts contract details, solves captchas, and downloads PDFs from GeM view_contracts page.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://gem.gov.in/*",
+    "https://*.gem.gov.in/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "GeM Auto Downloader Pro"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "libs/worker.min.js",
+        "libs/tesseract-core.wasm.js",
+        "libs/lang-data/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

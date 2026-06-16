@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GeM Auto Downloader Pro</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --success: #10B981;
+      --success-hover: #059669;
+      --danger: #EF4444;
+      --danger-hover: #DC2626;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
+    body { width: 360px; padding: 18px; background: #f8f9fa; color: #1f2937; }
+    
+    .header { text-align: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #e5e7eb; }
+    .header h2 { color: var(--primary); font-size: 17px; margin-bottom: 3px; }
+    .header p { color: #6b7280; font-size: 11px; }
+
+    /* Instructions Box */
+    .instructions {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: #1e3a8a;
+    }
+    .instructions strong { font-weight: 600; color: #1e40af; display: block; margin-bottom: 4px; }
+    .instructions ol { margin: 0; padding-left: 18px; }
+    .instructions li { margin-bottom: 3px; }
+
+    /* Stats Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .stat-card .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .stat-card .stat-label {
+      font-size: 9px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .stat-total .stat-value { color: var(--primary); }
+    .stat-done .stat-value { color: var(--success); }
+    .stat-failed .stat-value { color: var(--danger); }
+    .stat-time .stat-value { color: #8B5CF6; font-size: 16px; }
+
+    /* Progress Bar */
+    .progress-container {
+      background: #e5e7eb;
+      border-radius: 6px;
+      height: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, var(--success), #34d399);
+      height: 100%;
+      border-radius: 6px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* Current Contract */
+    .current-contract {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .current-contract .label { color: #6b7280; }
+    .current-contract .value { font-weight: 600; color: var(--primary); }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      display: none;
+      animation: pulse 1.5s infinite;
+    }
+    .pulse-dot.active { display: inline-block; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .option { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 12px; background: white; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 10px; }
+    .option input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    .btn { flex: 1; padding: 10px; border: none; border-radius: 6px; color: white; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-start { background: var(--success); }
+    .btn-start:hover:not(:disabled) { background: var(--success-hover); }
+    .btn-stop { background: var(--danger); }
+    .btn-stop:hover:not(:disabled) { background: var(--danger-hover); }
+
+    .console-container {
+      background: #1e1e1e;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #333;
+    }
+    .console-header {
+      background: #2d2d2d;
+      color: #a0a0a0;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      border-bottom: 1px solid #404040;
+    }
+    .console-output {
+      padding: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      color: #d4d4d4;
+      line-height: 1.4;
+    }
+    .console-output div { margin-bottom: 2px; }
+    .count { color: #4ade80; }
+    .warn { color: #fbbf24; }
+    .err { color: #f87171; }
+    .info { color: #60a5fa; }
+
+    .note { font-size: 9px; color: #9ca3af; text-align: center; margin-top: 8px; }
+    
+    .credit {
+      text-align: center;
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 12px;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>GeM Auto Downloader Pro</h2>
+    <p>Captcha Solving &amp; Data Extraction</p>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions" id="instructionsBox">
+    <strong>📋 How to use:</strong>
+    <ol>
+      <li>Open <a href="#" style="color:var(--primary)">gem.gov.in/view_contracts</a></li>
+      <li>Manually apply your <b>filters</b> (Dates, Status, etc).</li>
+      <li>Solve the <b>first Captcha</b> and click Search.</li>
+      <li>Click <b>▶ Start</b> below to auto-download everything!</li>
+    </ol>
+  </div>
+
+  <!-- Stats Dashboard -->
+  <div class="stats-grid">
+    <div class="stat-card stat-total">
+      <div class="stat-value" id="totalContracts">0</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card stat-done">
+      <div class="stat-value" id="doneContracts">0</div>
+      <div class="stat-label">Success</div>
+    </div>
+    <div class="stat-card stat-failed">
+      <div class="stat-value" id="failedContracts">0</div>
+      <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat-card stat-time">
+      <div class="stat-value" id="elapsedTime">0:00</div>
+      <div class="stat-label">Time</div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Current Contract -->
+  <div class="current-contract">
+    <span class="pulse-dot" id="pulseDot"></span>
+    <span class="label">Current:</span>
+    <span class="value" id="currentContract">Waiting to start...</span>
+  </div>
+
+  <div class="option">
+    <input type="checkbox" id="downloadPdfCheck" checked>
+    <label for="downloadPdfCheck">Auto-download PDF files</label>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" class="btn btn-start">▶ Start</button>
+    <button id="stopBtn" class="btn btn-stop" disabled>⏹ Stop & Save</button>
+  </div>
+
+  <div class="console-container">
+    <div class="console-header">LIVE LOG</div>
+    <div class="console-output" id="consoleOutput">
+      <div class="info">Ready. Apply filters on GeM page, then click Start.</div>
+    </div>
+  </div>
+
+  <p class="note">Please do not close this tab or navigate away while running.</p>
+  
+  <div class="credit">
+    Created by <span style="color: var(--primary); font-weight: 600;">HARSH PATEL</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

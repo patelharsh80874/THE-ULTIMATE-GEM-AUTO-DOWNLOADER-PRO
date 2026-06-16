@@ -1,0 +1,11 @@
+node_modules/
+captchas/
+contract_pdfs/
+GeM_Downloads/
+failed_contracts.json
+contracts_captcha_data.json
+Contracts_Data.xlsx
+.env
+.DS_Store
+*.exe
+*.log
